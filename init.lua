@@ -14,7 +14,7 @@ vim.opt.smartcase = true
 vim.opt.hlsearch = false
 vim.opt.list = true
 vim.opt.listchars:append({ trail = "_", tab = "  " })
-vim.jumpoptions = "stack"
+vim.opt.jumpoptions = "stack"
 
 vim.keymap.set({ "n", "v" }, "<leader>y", '"+y')
 vim.keymap.set({ "n", "v" }, "<leader>p", '"+p')
