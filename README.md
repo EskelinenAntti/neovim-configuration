@@ -5,18 +5,16 @@ This is my minimal Neovim configuration.
 It includes:
 
 - LSP configuration with native completion
-- file and text search with `fzf-lua`
+- file and text search with `fff`
 - formatting with `conform.nvim`
 - file browsing with `oil.nvim`
 
 ## Installation
 
-The setup is intended for macOS and uses Homebrew:
+Clone into `~/.config/nvim`:
 
 ```sh
 git clone https://github.com/EskelinenAntti/neovim-configuration.git ~/.config/nvim
-cd ~/.config/nvim
-brew bundle
 ```
 
-Install neovim and other dependencies with `brew bundle`.
+[dotfiles](https://github.com/EskelinenAntti/dotfiles) (macOS) and [nixos-configuration](https://github.com/EskelinenAntti/nixos-configuration) (NixOS) install this config together with Neovim and the language servers it uses.

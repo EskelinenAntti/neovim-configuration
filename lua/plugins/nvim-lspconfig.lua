@@ -63,4 +63,8 @@ vim.lsp.config("metals", {
 	},
 })
 
+vim.lsp.config("kotlin_lsp", {
+	cmd = { "kotlin-lsp", "--stdio" },
+})
+
 vim.lsp.enable(language_servers)

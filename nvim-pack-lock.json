@@ -4,9 +4,10 @@
       "rev": "619363c30309d29ffa631e67c8183f2a72caa373",
       "src": "https://github.com/stevearc/conform.nvim"
     },
-    "fzf-lua": {
-      "rev": "988416cc782dfe28bff3f0da9b8c943b236cd86a",
-      "src": "https://github.com/ibhagwan/fzf-lua"
+    "fff": {
+      "rev": "95fd777c2529fc7b4d7572dabff64cc07268f2c5",
+      "src": "https://github.com/dmtrKovalenko/fff",
+      "version": "'v0.11.0'"
     },
     "gitsigns.nvim": {
       "rev": "fd780920613e541cbdfac41bf711583ed49f9249",
@@ -23,10 +24,6 @@
     "oil.nvim": {
       "rev": "b73018b75affd13fa38e2fc94ef753b465f770d7",
       "src": "https://github.com/stevearc/oil.nvim"
-    },
-    "omarchy-theme.nvim": {
-      "rev": "8fee01905d81c642103bad4a239803d0e15ec2e6",
-      "src": "https://github.com/EskelinenAntti/omarchy-theme.nvim"
     },
     "render-markdown.nvim": {
       "rev": "8e8795368391036643b622875a6da6a51bcd33f4",
