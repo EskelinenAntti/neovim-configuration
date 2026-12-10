@@ -5,7 +5,7 @@ This is my minimal Neovim configuration.
 It includes:
 
 - LSP configuration with native completion
-- file and text search with `fff`
+- file and text search with `fzf-lua`
 - formatting with `conform.nvim`
 - file browsing with `oil.nvim`
 

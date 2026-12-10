@@ -1,6 +1,6 @@
 require("plugins.nvim-lspconfig")
 require("plugins.conform")
-require("plugins.fff")
+require("plugins.fzf-lua")
 require("plugins.theme")
 require("plugins.oil-nvim")
 require("plugins.gitsigns")
