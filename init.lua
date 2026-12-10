@@ -13,14 +13,14 @@ vim.opt.ignorecase = true
 vim.opt.smartcase = true
 vim.opt.hlsearch = false
 vim.opt.list = true
-vim.opt.listchars:append({ trail = "_", tab = "  " })
+vim.o.listchars = { tab = "  ", trail = "_", nbsp = "+" }
 vim.opt.jumpoptions = "stack"
 
 vim.keymap.set({ "n", "v" }, "<leader>y", '"+y')
 vim.keymap.set({ "n", "v" }, "<leader>p", '"+p')
+vim.keymap.set("n", "-", "<Plug>(nvim-dir-up)", { desc = "Open parent directory" })
 
 require("vim._core.ui2").enable()
 
-require("pack")
 require("github-url")
 require("plugins")
