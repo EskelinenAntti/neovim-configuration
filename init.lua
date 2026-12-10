@@ -34,4 +34,6 @@ vim.api.nvim_create_autocmd({ "BufHidden", "FocusLost", "WinLeave", "CursorHold"
 require("vim._core.ui2").enable()
 
 require("github-url")
+require("cd")
+require("terminal")
 require("plugins")
