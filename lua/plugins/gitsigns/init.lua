@@ -90,11 +90,9 @@ vim.api.nvim_create_user_command("Review", function(opts)
 		return
 	end
 
-	local filename = vim.api.nvim_buf_get_name(0)
-	local cwd = filename ~= "" and vim.fn.filereadable(filename) == 1 and vim.fs.dirname(filename) or vim.fn.getcwd()
-	local root, err = git.rev_parse(cwd)
+	local root = vim.fs.root(0, ".git")
 	if not root then
-		notify(err)
+		notify("Not in a git repo")
 		return
 	end
 	if mode == "pr" then

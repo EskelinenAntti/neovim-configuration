@@ -22,11 +22,6 @@ local function merge_base(root, left, right)
 end
 
 return {
-	---@param cwd string
-	---@return string?, string?
-	rev_parse = function(cwd)
-		return run(cwd, { "rev-parse", "--show-toplevel" })
-	end,
 	merge_base = merge_base,
 	---@param root string
 	---@return string?, string?

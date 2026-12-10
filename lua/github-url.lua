@@ -1,13 +1,17 @@
-local function repo()
-	return vim.trim(vim.fn.system({ "gh", "repo", "view", "--json", "url", "-q", ".url" }))
+local function run(root, command)
+	return vim.trim(vim.system(command, { cwd = root, text = true }):wait().stdout)
 end
 
-local function branch()
-	return vim.trim(vim.fn.system({ "git", "branch", "--show-current" }))
+local function repo(root)
+	return run(root, { "gh", "repo", "view", "--json", "url", "-q", ".url" })
 end
 
-local function file()
-	return vim.fn.expand("%:.")
+local function branch(root)
+	return run(root, { "git", "branch", "--show-current" })
+end
+
+local function file(root)
+	return vim.fs.relpath(root, vim.fn.expand("%:p"))
 end
 
 local function line_range(first_line, last_line)
@@ -21,7 +25,12 @@ local function line_range(first_line, last_line)
 end
 
 local function copy_github_url(first_line, last_line)
-	local url = ("%s/blob/%s/%s%s"):format(repo(), branch(), file(), line_range(first_line, last_line))
+	local root = vim.fs.root(0, ".git")
+	if not root then
+		vim.notify("Not in a git repo", vim.log.levels.WARN)
+		return
+	end
+	local url = ("%s/blob/%s/%s%s"):format(repo(root), branch(root), file(root), line_range(first_line, last_line))
 	return vim.fn.setreg("+", url)
 end
 
