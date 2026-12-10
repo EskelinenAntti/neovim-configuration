@@ -20,6 +20,17 @@ vim.keymap.set({ "n", "v" }, "<leader>y", '"+y')
 vim.keymap.set({ "n", "v" }, "<leader>p", '"+p')
 vim.keymap.set("n", "-", "<Plug>(nvim-dir-up)", { desc = "Open parent directory" })
 
+vim.api.nvim_create_autocmd({ "BufHidden", "FocusLost", "WinLeave", "CursorHold" }, {
+	callback = function(ev)
+		local b = vim.bo[ev.buf]
+		if b.buftype == "" and not b.readonly and b.modified and vim.fn.filereadable(ev.file) == 1 then
+			vim.api.nvim_buf_call(ev.buf, function()
+				vim.cmd("silent lockmarks update")
+			end)
+		end
+	end,
+})
+
 require("vim._core.ui2").enable()
 
 require("github-url")
