@@ -4,7 +4,7 @@ vim.api.nvim_create_autocmd("TermOpen", {
 	end,
 })
 
-vim.keymap.set("t", "<C-d>", function()
+vim.keymap.set("t", "<C-c>", function()
 	vim.cmd.stopinsert()
 end)
 
