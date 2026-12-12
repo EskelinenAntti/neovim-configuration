@@ -15,3 +15,16 @@ vim.api.nvim_create_autocmd("TermClose", {
 		end
 	end,
 })
+
+vim.api.nvim_create_user_command("Terminal", function(e)
+	vim.cmd.tabnew()
+	vim.cmd.terminal(e.fargs)
+end, {
+	nargs = "*",
+	desc = "Open terminal in a new tab",
+	complete = function(arglead)
+		return vim.tbl_filter(function(mode)
+			return vim.startswith(mode, arglead)
+		end, { "pr", "branch", "local" })
+	end,
+})
