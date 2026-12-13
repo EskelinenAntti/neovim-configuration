@@ -19,7 +19,7 @@ vim.opt.jumpoptions = "stack"
 
 vim.keymap.set({ "n", "v" }, "<leader>y", '"+y')
 vim.keymap.set({ "n", "v" }, "<leader>p", '"+p')
-vim.keymap.set("n", "-", "<Plug>(nvim-dir-up)", { desc = "Open parent directory" })
+vim.keymap.set("n", "-", "<Plug>(nvim-dir-up)")
 
 vim.api.nvim_create_autocmd({ "BufHidden", "FocusLost", "WinLeave", "CursorHold" }, {
 	callback = function(ev)
