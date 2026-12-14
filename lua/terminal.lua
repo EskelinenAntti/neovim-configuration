@@ -8,7 +8,6 @@ local function terminal(e)
 end
 
 vim.api.nvim_create_user_command("Terminal", terminal, { nargs = "*", complete = "shellcmd" })
-vim.api.nvim_create_user_command("T", terminal, { nargs = "*", complete = "shellcmd" })
 
 vim.api.nvim_create_autocmd("TermOpen", {
 	callback = function()
