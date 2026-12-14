@@ -10,9 +10,6 @@ fzfLua.setup({
 			hidden = false,
 		},
 	},
-	grep = {
-		rg_opts = "--hidden --line-number --column --no-heading --smart-case --color=never --glob=!node_modules/* --glob=!.git/* --glob=!build/* --glob=!package-lock.json",
-	},
 	keymap = {
 		fzf = {
 			["alt-a"] = "select-all+accept",
