@@ -1,10 +1,6 @@
 vim.pack.add({ "https://github.com/neovim/nvim-lspconfig" })
 
---[[ List of enabled language servers. In order to add new languages, you need to do the following:
---     1. Find and install the language server for the language.
---     2. Find the configuration for the language server in nvim-lspconfig in https://github.com/neovim/nvim-lspconfig/tree/master/lsp
---     3. Add the name of it (the name of the file without .lua extension) to below list.
---]]
+-- https://github.com/neovim/nvim-lspconfig/tree/master/lsp
 local language_servers = {
 	"bashls",
 	"cssls",
@@ -22,7 +18,6 @@ local language_servers = {
 }
 
 vim.api.nvim_create_autocmd("LspAttach", {
-	group = vim.api.nvim_create_augroup("lsp-attach"),
 	callback = function(args)
 		local client = assert(vim.lsp.get_client_by_id(args.data.client_id))
 
@@ -33,26 +28,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
 })
 
 vim.keymap.set("n", "<leader>d", vim.diagnostic.setqflist, { desc = "Diagnostics" })
-
-vim.lsp.config("lua_ls", {
-	settings = {
-		Lua = {
-			runtime = {
-				version = "LuaJIT",
-				path = {
-					"lua/?.lua",
-					"lua/?/init.lua",
-				},
-			},
-			workspace = {
-				checkThirdParty = false,
-				library = {
-					vim.env.VIMRUNTIME,
-				},
-			},
-		},
-	},
-})
 
 vim.lsp.config("metals", {
 	settings = {

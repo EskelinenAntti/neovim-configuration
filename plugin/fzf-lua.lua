@@ -6,15 +6,11 @@ fzfLua.setup({
 	winopts = {
 		preview = {
 			layout = "vertical",
-			vertical = "down:50%",
-			hidden = false,
 		},
 	},
 	keymap = {
 		fzf = {
 			["alt-a"] = "select-all+accept",
-			["ctrl-u"] = "half-page-up",
-			["ctrl-d"] = "half-page-down",
 		},
 	},
 })

@@ -1,7 +1,0 @@
-require("plugins.nvim-lspconfig")
-require("plugins.conform")
-require("plugins.fzf-lua")
-require("plugins.theme")
-require("plugins.gitsigns")
-require("plugins.render-markdown")
-require("plugins.sneak")

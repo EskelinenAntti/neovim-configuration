@@ -2,7 +2,7 @@ vim.g.mapleader = " "
 vim.opt.number = true
 vim.opt.relativenumber = true
 vim.opt.signcolumn = "yes"
-vim.opt.completeopt = { "menuone", "noselect", "noinsert", "fuzzy", "popup" }
+vim.opt.completeopt = { "menuone", "noselect", "fuzzy", "popup" }
 vim.opt.wildoptions:append("fuzzy")
 vim.opt.winborder = "rounded"
 vim.opt.wrap = false
@@ -22,8 +22,3 @@ vim.keymap.set({ "n", "v" }, "<leader>p", '"+p')
 vim.keymap.set("n", "-", "<Plug>(nvim-dir-up)")
 
 require("vim._core.ui2").enable()
-
-require("github-url")
-require("terminal")
-require("plugins")
-require("tabline")

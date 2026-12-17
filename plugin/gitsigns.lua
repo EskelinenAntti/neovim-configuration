@@ -13,8 +13,8 @@ vim.keymap.set("n", "<leader>hb", function()
 end, { desc = "Blame line" })
 vim.keymap.set("n", "<leader>hd", gitsigns.diffthis, { desc = "Diff file against base" })
 
-local git = require("plugins.gitsigns.git")
-local gh = require("plugins.gitsigns.gh")
+local git = require("review.git")
+local gh = require("review.gh")
 
 ---@param message string|nil
 local function notify(message)
