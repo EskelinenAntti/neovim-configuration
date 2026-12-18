@@ -21,7 +21,6 @@ local function directories()
 		preview = "ls -la --color=always {}",
 		actions = {
 			enter = fzfLua.actions.file_edit,
-			["ctrl-v"] = fzfLua.actions.file_vsplit,
 		},
 	})
 end
