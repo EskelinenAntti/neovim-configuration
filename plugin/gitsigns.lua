@@ -12,6 +12,7 @@ vim.keymap.set("n", "ghb", function()
 	gitsigns.blame_line({ full = true })
 end, { desc = "Blame line" })
 vim.keymap.set("n", "ghd", gitsigns.diffthis, { desc = "Diff file against base" })
+vim.keymap.set("n", "gha", "<Cmd>Review<CR>", { desc = "List all hunks" })
 
 local git = require("review.git")
 local gh = require("review.gh")
