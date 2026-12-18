@@ -27,7 +27,7 @@ local function directories()
 end
 
 vim.keymap.set("n", "<leader>f", fzfLua.files, { desc = "Fuzzy find files" })
-vim.keymap.set("n", "<leader>F", directories, { desc = "Fuzzy find directories" })
+vim.keymap.set("n", "<leader>d", directories, { desc = "Fuzzy find directories" })
 vim.keymap.set("n", "<leader>b", fzfLua.buffers, { desc = "Fuzzy find buffers" })
 vim.keymap.set("n", "<leader>/", fzfLua.live_grep, { desc = "Grep" })
 vim.keymap.set("v", "<leader>/", fzfLua.grep_visual, { desc = "Grep selection" })
