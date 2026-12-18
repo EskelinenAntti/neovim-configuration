@@ -5,13 +5,12 @@ gitsigns.setup({
 	attach_to_untracked = true,
 })
 
-vim.keymap.set("n", "<leader>hi", gitsigns.preview_hunk_inline, { desc = "Preview hunk inline" })
-vim.keymap.set("n", "<leader>hr", gitsigns.reset_hunk, { desc = "Reset hunk" })
-vim.keymap.set("n", "<leader>hR", gitsigns.reset_buffer, { desc = "Reset buffer" })
-vim.keymap.set("n", "<leader>hb", function()
+vim.keymap.set("n", "<leader>gg", gitsigns.preview_hunk_inline, { desc = "Preview hunk" })
+vim.keymap.set("n", "<leader>gr", gitsigns.reset_hunk, { desc = "Reset hunk" })
+vim.keymap.set("n", "<leader>gb", function()
 	gitsigns.blame_line({ full = true })
 end, { desc = "Blame line" })
-vim.keymap.set("n", "<leader>hd", gitsigns.diffthis, { desc = "Diff file against base" })
+vim.keymap.set("n", "<leader>gD", gitsigns.diffthis, { desc = "Diff file against base" })
 
 local git = require("review.git")
 local gh = require("review.gh")
