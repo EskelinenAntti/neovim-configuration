@@ -18,7 +18,7 @@ fzfLua.setup({
 local function directories()
 	fzfLua.fzf_exec("fd --type d --hidden --exclude .git", {
 		prompt = "Dirs> ",
-		preview = "ls -1Ap --group-directories-first --color=always {}",
+		preview = "ls -1Ap --color=always {}",
 		actions = {
 			enter = fzfLua.actions.file_edit,
 		},
