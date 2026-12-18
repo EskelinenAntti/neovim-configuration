@@ -27,7 +27,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 	end,
 })
 
-vim.keymap.set("n", "<leader>d", vim.diagnostic.setqflist, { desc = "Diagnostics" })
+vim.keymap.set("n", "<leader>x", vim.diagnostic.setqflist, { desc = "Diagnostics" })
 
 vim.lsp.config("metals", {
 	settings = {
