@@ -27,6 +27,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 	end,
 })
 
+vim.keymap.set("n", "gbi", vim.diagnostic.open_float, { desc = "Preview diagnostics inline" })
 vim.keymap.set("n", "gba", vim.diagnostic.setqflist, { desc = "List all diagnostics" })
 
 vim.lsp.config("metals", {
