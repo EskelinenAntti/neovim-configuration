@@ -12,10 +12,6 @@
       "rev": "18afa45c4ca6dc8aaf6dacaca7559fc5c290cb48",
       "src": "https://github.com/lewis6991/gitsigns.nvim"
     },
-    "kanagawa.nvim": {
-      "rev": "bb85e4bfc8d89b0e62c8fa53ccdd13d12e2f77b3",
-      "src": "https://github.com/rebelot/kanagawa.nvim"
-    },
     "nvim-lspconfig": {
       "rev": "679e0746bcc04d523235fe5c3af5a11bd5edf75d",
       "src": "https://github.com/neovim/nvim-lspconfig"

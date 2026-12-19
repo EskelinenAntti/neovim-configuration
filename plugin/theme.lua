@@ -1,15 +1,8 @@
-vim.pack.add({
-	"https://github.com/rebelot/kanagawa.nvim",
+vim.api.nvim_create_autocmd("ColorScheme", {
+	pattern = "catppuccin",
+	callback = function()
+		vim.cmd.highlight("Normal guibg=NONE ctermbg=NONE")
+	end,
 })
 
----@diagnostic disable-next-line: missing-fields, param-type-mismatch
-require("kanagawa").setup({
-	colors = {
-		theme = {
-			all = {
-				ui = { bg_gutter = "none" },
-			},
-		},
-	},
-})
-vim.cmd.colorscheme("kanagawa-dragon")
+vim.cmd.colorscheme("catppuccin")
