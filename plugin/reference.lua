@@ -13,15 +13,21 @@ local function repo_path()
 	return root and vim.fs.relpath(root, file) or file, root
 end
 
+local function lines(opts)
+	if opts.line1 == opts.line2 then
+		return tostring(opts.line1)
+	end
+	return ("%d-%d"):format(opts.line1, opts.line2)
+end
+
 local references = {
-	repo = function()
-		return (repo_path())
+	repo = function(opts)
+		return repo_path() .. ":" .. lines(opts)
 	end,
 	github = function(opts)
 		local path, root = repo_path()
-		local lines = ("%d-%d"):format(opts.line1, opts.line2)
 		local branch = run({ "git", "branch", "--show-current" }, root)
-		return branch and run({ "gh", "browse", path .. ":" .. lines, "--branch", branch, "--no-browser" }, root)
+		return branch and run({ "gh", "browse", path .. ":" .. lines(opts), "--branch", branch, "--no-browser" }, root)
 	end,
 }
 
