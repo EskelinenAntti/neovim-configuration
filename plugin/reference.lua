@@ -1,10 +1,10 @@
 local function run(command, cwd)
 	local result = vim.system(command, { cwd = cwd, text = true }):wait()
 	if result.code ~= 0 then
-		vim.notify(vim.trim(result.stderr), vim.log.levels.ERROR)
+		vim.notify(vim.trim(result.stderr or ""), vim.log.levels.ERROR)
 		return
 	end
-	return vim.trim(result.stdout)
+	return vim.trim(result.stdout or "")
 end
 
 local function target()

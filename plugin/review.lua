@@ -1,102 +1,113 @@
+local async = vim.async
 local gitsigns = require("gitsigns")
-
-local git = require("review.git")
-local gh = require("review.gh")
 
 ---@param message string|nil
 local function notify(message)
-	if message ~= nil then
-		vim.notify("Review: " .. message, vim.log.levels.ERROR)
-	else
-		vim.notify("Review: unexpected error occurred.", vim.log.levels.ERROR)
+	vim.notify("Review: " .. (message or "unexpected error occurred."), vim.log.levels.ERROR)
+end
+
+---@async
+---@param cwd string
+---@param cmd string[]
+---@return string?, string?
+local function run(cwd, cmd)
+	local ok, result = pcall(async.await, 3, vim.system, cmd, { cwd = cwd, text = true })
+	if not ok then
+		return nil, tostring(result)
 	end
-end
-
----@param base string
-local function review_against_commit(base)
-	gitsigns.change_base(base, true, function(gitsigns_err)
-		if gitsigns_err then
-			notify(gitsigns_err)
-			return
-		end
-		gitsigns.setqflist("all")
-	end)
-end
-
----@param repository string
-local function review_against_pr(repository)
-	gh.pr_view(repository, function(base_oid, gh_err)
-		if not base_oid or gh_err then
-			notify(gh_err)
-			return
-		end
-		local base, err = git.merge_base(repository, "HEAD", base_oid)
-		if not base or err then
-			notify(err)
-			return
-		end
-		review_against_commit(base)
-	end)
-end
-
----@param root string
-local function review_against_branch(root)
-	local base, err = git.branch_base(root)
-	if not base then
-		notify(err)
-		return
+	if result.code == 0 then
+		return vim.trim(result.stdout)
 	end
-	review_against_commit(base)
+	return nil, vim.trim(result.stderr)
 end
 
+---@async
 ---@param root string
-local function review(root)
-	gh.pr_view(root, function(base_oid)
-		if base_oid and base_oid ~= "" then
-			local base = git.merge_base(root, "HEAD", base_oid)
-			if base then
-				review_against_commit(base)
-				return
+---@param ref string
+---@return string?, string?
+local function merge_base(root, ref)
+	return run(root, { "git", "merge-base", "HEAD", ref })
+end
+
+---@async
+---@param root string
+---@return string?, string?
+local function pr_base(root)
+	local oid, err = run(root, { "gh", "pr", "view", "--json", "baseRefOid", "--jq", ".baseRefOid" })
+	if not oid or oid == "" then
+		return nil, err
+	end
+	return merge_base(root, oid)
+end
+
+---@async
+---@param root string
+---@return string?, string?
+local function branch_base(root)
+	local origin_head = run(root, { "git", "symbolic-ref", "refs/remotes/origin/HEAD" })
+	local default_branch = origin_head and origin_head:match("^refs/remotes/origin/(.+)$")
+	for _, branch in ipairs(default_branch and { default_branch } or { "main", "master" }) do
+		local ref = "refs/heads/" .. branch
+		if run(root, { "git", "show-ref", "--verify", "--quiet", ref }) then
+			local base, err = merge_base(root, ref)
+			if err == "" then
+				err = "HEAD and " .. branch .. " have no common ancestor."
 			end
+			return base, err
 		end
+	end
+	return nil, "Could not find a local default branch."
+end
 
-		local base = git.branch_base(root)
-		if base then
-			review_against_commit(base)
-			return
-		end
+---@type table<string, async fun(root: string): string?, string?>
+local bases = {
+	pr = pr_base,
+	branch = branch_base,
+	["local"] = function()
+		return "HEAD"
+	end,
+}
 
-		review_against_commit("HEAD")
-	end)
+local modes = vim.tbl_keys(bases)
+table.sort(modes)
+
+---@async
+---@param root string
+---@param mode string?
+local function review(root, mode)
+	local base, err
+	if mode then
+		base, err = bases[mode](root)
+	else
+		base = pr_base(root) or branch_base(root) or "HEAD"
+	end
+	async.await(1, vim.schedule)
+	if not base then
+		return notify(err)
+	end
+	local gitsigns_err = async.await(3, gitsigns.change_base, base, true)
+	if gitsigns_err then
+		return notify(gitsigns_err)
+	end
+	gitsigns.setqflist("all")
 end
 
 vim.api.nvim_create_user_command("Review", function(opts)
 	local mode = opts.fargs[1]
-	if mode and mode ~= "pr" and mode ~= "branch" and mode ~= "local" then
-		notify("Usage: Review [pr|branch|local]")
-		return
+	if mode and not bases[mode] then
+		return notify("Usage: Review [" .. table.concat(modes, "|") .. "]")
 	end
-
 	local root = vim.fs.root(0, ".git")
 	if not root then
-		notify("Not in a git repo")
-		return
+		return notify("Not in a git repo")
 	end
-	if mode == "pr" then
-		review_against_pr(root)
-	elseif mode == "branch" then
-		review_against_branch(root)
-	elseif mode == "local" then
-		review_against_commit("HEAD")
-	else
-		review(root)
-	end
+	async.run(review, root, mode)
 end, {
 	nargs = "?",
 	desc = "Review PR, branch, or local changes",
 	complete = function(arglead)
 		return vim.tbl_filter(function(mode)
 			return vim.startswith(mode, arglead)
-		end, { "pr", "branch", "local" })
+		end, modes)
 	end,
 })

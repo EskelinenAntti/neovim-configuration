@@ -7,7 +7,7 @@ local language_servers = {
 	"gopls",
 	"html",
 	"jsonls",
-	"lua_ls",
+	"emmylua_ls",
 	"pyright",
 	"tailwindcss",
 	"ts_ls",

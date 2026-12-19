@@ -1,21 +1,21 @@
 vim.g.mapleader = " "
-vim.opt.number = true
-vim.opt.relativenumber = true
-vim.opt.signcolumn = "yes"
-vim.opt.completeopt = { "menuone", "noselect", "fuzzy", "popup" }
+vim.o.number = true
+vim.o.relativenumber = true
+vim.o.signcolumn = "yes"
+vim.o.completeopt = "menuone,noselect,fuzzy,popup"
 vim.opt.wildoptions:append("fuzzy")
-vim.opt.winborder = "rounded"
-vim.opt.wrap = false
-vim.opt.swapfile = false
-vim.opt.tabstop = 4
-vim.opt.shiftwidth = 4
-vim.opt.softtabstop = -1
-vim.opt.expandtab = true
-vim.opt.ignorecase = true
-vim.opt.smartcase = true
-vim.opt.list = true
-vim.o.listchars = { tab = "  ", trail = "_", nbsp = "+" }
-vim.opt.jumpoptions = "stack"
+vim.o.winborder = "rounded"
+vim.o.wrap = false
+vim.o.swapfile = false
+vim.o.tabstop = 4
+vim.o.shiftwidth = 4
+vim.o.softtabstop = -1
+vim.o.expandtab = true
+vim.o.ignorecase = true
+vim.o.smartcase = true
+vim.o.list = true
+vim.o.listchars = "tab:  ,trail:_,nbsp:+"
+vim.o.jumpoptions = "stack"
 
 vim.keymap.set({ "n", "x" }, "<leader>y", '"+y')
 vim.keymap.set({ "n", "x" }, "<leader>p", '"+p')
