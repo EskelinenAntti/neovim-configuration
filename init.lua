@@ -3,7 +3,7 @@ vim.o.number = true
 vim.o.relativenumber = true
 vim.o.signcolumn = "yes"
 vim.o.completeopt = "menuone,noselect,fuzzy,popup"
-vim.opt.wildoptions:append("fuzzy")
+vim.o.wildoptions = "pum,tagfile,fuzzy"
 vim.o.winborder = "rounded"
 vim.o.wrap = false
 vim.o.swapfile = false

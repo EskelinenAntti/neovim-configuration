@@ -47,13 +47,12 @@ local function branch_base(root)
 	local origin_head = run(root, { "git", "symbolic-ref", "refs/remotes/origin/HEAD" })
 	local default_branch = origin_head and origin_head:match("^refs/remotes/origin/(.+)$")
 	for _, branch in ipairs(default_branch and { default_branch } or { "main", "master" }) do
-		local ref = "refs/heads/" .. branch
-		if run(root, { "git", "show-ref", "--verify", "--quiet", ref }) then
-			local base, err = merge_base(root, ref)
-			if err == "" then
-				err = "HEAD and " .. branch .. " have no common ancestor."
-			end
-			return base, err
+		local base, err = merge_base(root, "refs/heads/" .. branch)
+		if base then
+			return base
+		end
+		if err == "" then
+			return nil, "HEAD and " .. branch .. " have no common ancestor."
 		end
 	end
 	return nil, "Could not find a local default branch."

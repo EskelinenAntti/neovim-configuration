@@ -1,4 +1,4 @@
-local function run(command, cwd)
+local function run(cwd, command)
 	local result = vim.system(command, { cwd = cwd, text = true }):wait()
 	if result.code ~= 0 then
 		vim.notify(vim.trim(result.stderr or ""), vim.log.levels.ERROR)
@@ -35,8 +35,8 @@ local references = {
 	end,
 	github = function(opts)
 		local path, root = repo_path(opts)
-		local branch = run({ "git", "branch", "--show-current" }, root)
-		return branch and run({ "gh", "browse", path, "--branch", branch, "--no-browser" }, root)
+		local branch = run(root, { "git", "branch", "--show-current" })
+		return branch and run(root, { "gh", "browse", path, "--branch", branch, "--no-browser" })
 	end,
 }
 
