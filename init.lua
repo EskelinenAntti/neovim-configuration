@@ -20,5 +20,7 @@ vim.opt.jumpoptions = "stack"
 vim.keymap.set({ "n", "v" }, "<leader>y", '"+y')
 vim.keymap.set({ "n", "v" }, "<leader>p", '"+p')
 vim.keymap.set("n", "-", "<Plug>(nvim-dir-up)")
+vim.keymap.set("n", "gd", "<C-]>")
+vim.keymap.set("n", "<C-]>", "gd")
 
 require("vim._core.ui2").enable()
