@@ -11,3 +11,5 @@ require("conform").setup({
 		c = { "clang-format" },
 	},
 })
+
+vim.o.formatexpr = "v:lua.require'conform'.formatexpr()"

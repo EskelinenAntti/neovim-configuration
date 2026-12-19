@@ -15,6 +15,8 @@ fzfLua.setup({
 	},
 })
 
+fzfLua.register_ui_select()
+
 local function directories()
 	fzfLua.fzf_exec("fd --type d --hidden --exclude .git", {
 		prompt = "Dirs> ",

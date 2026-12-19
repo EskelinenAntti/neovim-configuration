@@ -33,16 +33,4 @@ vim.keymap.set("n", "<leader>dd", function()
 end, { desc = "Toggle inline diagnostics" })
 vim.keymap.set("n", "<leader>dq", vim.diagnostic.setqflist, { desc = "Diagnostics to quickfix" })
 
-vim.lsp.config("metals", {
-	settings = {
-		metals = {
-			autoImportBuilds = "all",
-		},
-	},
-})
-
-vim.lsp.config("kotlin_lsp", {
-	cmd = { "kotlin-lsp", "--stdio" },
-})
-
 vim.lsp.enable(language_servers)

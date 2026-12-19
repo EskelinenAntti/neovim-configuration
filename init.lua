@@ -17,8 +17,8 @@ vim.opt.list = true
 vim.o.listchars = { tab = "  ", trail = "_", nbsp = "+" }
 vim.opt.jumpoptions = "stack"
 
-vim.keymap.set({ "n", "v" }, "<leader>y", '"+y')
-vim.keymap.set({ "n", "v" }, "<leader>p", '"+p')
+vim.keymap.set({ "n", "x" }, "<leader>y", '"+y')
+vim.keymap.set({ "n", "x" }, "<leader>p", '"+p')
 vim.keymap.set("n", "-", "<Plug>(nvim-dir-up)")
 vim.keymap.set("n", "gd", "<C-]>")
 vim.keymap.set("n", "<C-]>", "gd")
