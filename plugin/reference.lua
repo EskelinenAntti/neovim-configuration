@@ -8,8 +8,10 @@ local function run(command)
 end
 
 local references = {
-	path = function()
-		return vim.fn.expand("%:.")
+	repo = function()
+		local file = vim.api.nvim_buf_get_name(0)
+		local root = vim.fs.root(0, ".git")
+		return root and vim.fs.relpath(root, file) or file
 	end,
 	github = function(opts)
 		local lines = ("%d-%d"):format(opts.line1, opts.line2)
@@ -22,7 +24,7 @@ local references = {
 vim.api.nvim_create_user_command("Reference", function(opts)
 	local reference = references[opts.fargs[1]]
 	if not reference then
-		vim.notify("Usage: Reference path|github", vim.log.levels.ERROR)
+		vim.notify("Usage: Reference repo|github", vim.log.levels.ERROR)
 		return
 	end
 	local value = reference(opts)
