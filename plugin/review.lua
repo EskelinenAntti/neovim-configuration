@@ -1,30 +1,30 @@
 local async = vim.async
 local gitsigns = require("gitsigns")
 
----@param message string|nil
+---@param message string
 local function notify(message)
-	vim.notify("Review: " .. (message or "unexpected error occurred."), vim.log.levels.ERROR)
+	vim.notify("Review: " .. message, vim.log.levels.ERROR)
 end
 
 ---@async
 ---@param cwd string
 ---@param cmd string[]
----@return string?, string?
+---@return string?, string?, integer?
 local function run(cwd, cmd)
-	local ok, result = pcall(async.await, 3, vim.system, cmd, { cwd = cwd, text = true })
+	local ok, result = async.pawait(3, vim.system, cmd, { cwd = cwd, text = true })
 	if not ok then
 		return nil, tostring(result)
 	end
 	if result.code == 0 then
 		return vim.trim(result.stdout)
 	end
-	return nil, vim.trim(result.stderr)
+	return nil, vim.trim(result.stderr), result.code
 end
 
 ---@async
 ---@param root string
 ---@param ref string
----@return string?, string?
+---@return string?, string?, integer?
 local function merge_base(root, ref)
 	return run(root, { "git", "merge-base", "HEAD", ref })
 end
@@ -35,9 +35,10 @@ end
 local function pr_base(root)
 	local oid, err = run(root, { "gh", "pr", "view", "--json", "baseRefOid", "--jq", ".baseRefOid" })
 	if not oid or oid == "" then
-		return nil, err
+		return nil, err or "No PR for this branch."
 	end
-	return merge_base(root, oid)
+	local base, merge_err = merge_base(root, oid)
+	return base, merge_err
 end
 
 ---@async
@@ -47,11 +48,11 @@ local function branch_base(root)
 	local origin_head = run(root, { "git", "symbolic-ref", "refs/remotes/origin/HEAD" })
 	local default_branch = origin_head and origin_head:match("^refs/remotes/origin/(.+)$")
 	for _, branch in ipairs(default_branch and { default_branch } or { "main", "master" }) do
-		local base, err = merge_base(root, "refs/heads/" .. branch)
+		local base, _, code = merge_base(root, "refs/heads/" .. branch)
 		if base then
 			return base
 		end
-		if err == "" then
+		if code == 1 then
 			return nil, "HEAD and " .. branch .. " have no common ancestor."
 		end
 	end
@@ -80,7 +81,7 @@ local function review(root, mode)
 	else
 		base = pr_base(root) or branch_base(root) or "HEAD"
 	end
-	async.await(1, vim.schedule)
+	async.await(vim.schedule)
 	if not base then
 		return notify(err)
 	end
@@ -94,7 +95,7 @@ end
 vim.api.nvim_create_user_command("Review", function(opts)
 	local mode = opts.fargs[1]
 	if mode and not bases[mode] then
-		return notify("Usage: Review [" .. table.concat(modes, "|") .. "]")
+		return notify("Unknown mode. Use one of " .. table.concat(modes, ", ") .. ".")
 	end
 	local root = vim.fs.root(0, ".git")
 	if not root then
