@@ -53,10 +53,8 @@ end
 ---@param root string
 ---@return string? ref
 local function default_branch(root)
-	local origin_head = run(root, { "git", "symbolic-ref", "refs/remotes/origin/HEAD" })
-	local name = origin_head and origin_head:match("^refs/remotes/origin/(.+)$")
-	if name then
-		return "refs/heads/" .. name
+	if run(root, { "git", "rev-parse", "--verify", "--quiet", "refs/remotes/origin/HEAD" }) then
+		return "refs/remotes/origin/HEAD"
 	end
 	local ref = run(root, {
 		"git",
@@ -78,7 +76,7 @@ end
 local function branch_base(root)
 	local ref = default_branch(root)
 	if not ref then
-		return nil, "Could not find a local default branch."
+		return nil, "Could not find a default branch."
 	end
 	return merge_base(root, ref)
 end
