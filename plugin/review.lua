@@ -1,64 +1,89 @@
 local async = vim.async
-local gitsigns = require("gitsigns")
+local gitsigns = require("gitsigns.actions")
 
----@param message string|nil
+---@param message string
 local function notify(message)
-	vim.notify("Review: " .. (message or "unexpected error occurred."), vim.log.levels.ERROR)
+	vim.notify("Review: " .. message, vim.log.levels.ERROR)
 end
 
 ---@async
 ---@param cwd string
 ---@param cmd string[]
----@return string?, string?
+---@return_overload string stdout
+---@return_overload nil, string err
 local function run(cwd, cmd)
-	local ok, result = pcall(async.await, 3, vim.system, cmd, { cwd = cwd, text = true })
-	if not ok then
-		return nil, tostring(result)
+	local result = async.await(3, vim.system, cmd, { cwd = cwd, text = true })
+
+	-- vim.system takes us to the fast event context, so for API calls we need to wait
+	-- to get back to main event loop
+	async.await(vim.schedule)
+
+	if result.code ~= 0 then
+		local stderr = vim.trim(result.stderr)
+		if stderr == "" then
+			return nil, table.concat(cmd, " ") .. " exited with code " .. result.code
+		end
+		return nil, stderr
 	end
-	if result.code == 0 then
-		return vim.trim(result.stdout)
-	end
-	return nil, vim.trim(result.stderr)
+	return vim.trim(result.stdout)
 end
 
 ---@async
 ---@param root string
 ---@param ref string
----@return string?, string?
+---@return_overload string base
+---@return_overload nil, string err
 local function merge_base(root, ref)
 	return run(root, { "git", "merge-base", "HEAD", ref })
 end
 
 ---@async
 ---@param root string
----@return string?, string?
+---@return_overload string base
+---@return_overload nil, string err
 local function pr_base(root)
 	local oid, err = run(root, { "gh", "pr", "view", "--json", "baseRefOid", "--jq", ".baseRefOid" })
 	if not oid or oid == "" then
-		return nil, err
+		return nil, err or "No PR for this branch."
 	end
 	return merge_base(root, oid)
 end
 
 ---@async
 ---@param root string
----@return string?, string?
-local function branch_base(root)
+---@return string? ref
+local function default_branch(root)
 	local origin_head = run(root, { "git", "symbolic-ref", "refs/remotes/origin/HEAD" })
-	local default_branch = origin_head and origin_head:match("^refs/remotes/origin/(.+)$")
-	for _, branch in ipairs(default_branch and { default_branch } or { "main", "master" }) do
-		local base, err = merge_base(root, "refs/heads/" .. branch)
-		if base then
-			return base
-		end
-		if err == "" then
-			return nil, "HEAD and " .. branch .. " have no common ancestor."
-		end
+	local name = origin_head and origin_head:match("^refs/remotes/origin/(.+)$")
+	if name then
+		return "refs/heads/" .. name
 	end
-	return nil, "Could not find a local default branch."
+	local ref = run(root, {
+		"git",
+		"for-each-ref",
+		"--count=1",
+		"--format=%(refname)",
+		"refs/heads/main",
+		"refs/heads/master",
+	})
+	if ref ~= "" then
+		return ref
+	end
 end
 
----@type table<string, async fun(root: string): string?, string?>
+---@async
+---@param root string
+---@return_overload string base
+---@return_overload nil, string err
+local function branch_base(root)
+	local ref = default_branch(root)
+	if not ref then
+		return nil, "Could not find a local default branch."
+	end
+	return merge_base(root, ref)
+end
+
+---@type table<string, async fun(root: string): base: string?, err: string?>
 local bases = {
 	pr = pr_base,
 	branch = branch_base,
@@ -80,7 +105,6 @@ local function review(root, mode)
 	else
 		base = pr_base(root) or branch_base(root) or "HEAD"
 	end
-	async.await(1, vim.schedule)
 	if not base then
 		return notify(err)
 	end
@@ -94,13 +118,13 @@ end
 vim.api.nvim_create_user_command("Review", function(opts)
 	local mode = opts.fargs[1]
 	if mode and not bases[mode] then
-		return notify("Usage: Review [" .. table.concat(modes, "|") .. "]")
+		return notify("Unknown mode. Use one of " .. table.concat(modes, ", ") .. ".")
 	end
 	local root = vim.fs.root(0, ".git")
 	if not root then
 		return notify("Not in a git repo")
 	end
-	async.run(review, root, mode)
+	async.run(review, root, mode):raise_on_error()
 end, {
 	nargs = "?",
 	desc = "Review PR, branch, or local changes",
