@@ -9,7 +9,7 @@ end
 ---@async
 ---@param cwd string
 ---@param cmd string[]
----@return string?, string?, integer?
+---@return string?, string?
 local function run(cwd, cmd)
 	local ok, result = async.pawait(3, vim.system, cmd, { cwd = cwd, text = true })
 	if not ok then
@@ -18,13 +18,17 @@ local function run(cwd, cmd)
 	if result.code == 0 then
 		return vim.trim(result.stdout)
 	end
-	return nil, vim.trim(result.stderr), result.code
+	local stderr = vim.trim(result.stderr)
+	if stderr == "" then
+		return nil, table.concat(cmd, " ") .. " exited with code " .. result.code
+	end
+	return nil, stderr
 end
 
 ---@async
 ---@param root string
 ---@param ref string
----@return string?, string?, integer?
+---@return string?, string?
 local function merge_base(root, ref)
 	return run(root, { "git", "merge-base", "HEAD", ref })
 end
@@ -37,26 +41,40 @@ local function pr_base(root)
 	if not oid or oid == "" then
 		return nil, err or "No PR for this branch."
 	end
-	local base, merge_err = merge_base(root, oid)
-	return base, merge_err
+	return merge_base(root, oid)
+end
+
+---@async
+---@param root string
+---@return string?
+local function default_branch(root)
+	local origin_head = run(root, { "git", "symbolic-ref", "refs/remotes/origin/HEAD" })
+	local name = origin_head and origin_head:match("^refs/remotes/origin/(.+)$")
+	if name then
+		return "refs/heads/" .. name
+	end
+	local ref = run(root, {
+		"git",
+		"for-each-ref",
+		"--count=1",
+		"--format=%(refname)",
+		"refs/heads/main",
+		"refs/heads/master",
+	})
+	if ref ~= "" then
+		return ref
+	end
 end
 
 ---@async
 ---@param root string
 ---@return string?, string?
 local function branch_base(root)
-	local origin_head = run(root, { "git", "symbolic-ref", "refs/remotes/origin/HEAD" })
-	local default_branch = origin_head and origin_head:match("^refs/remotes/origin/(.+)$")
-	for _, branch in ipairs(default_branch and { default_branch } or { "main", "master" }) do
-		local base, _, code = merge_base(root, "refs/heads/" .. branch)
-		if base then
-			return base
-		end
-		if code == 1 then
-			return nil, "HEAD and " .. branch .. " have no common ancestor."
-		end
+	local ref = default_branch(root)
+	if not ref then
+		return nil, "Could not find a local default branch."
 	end
-	return nil, "Could not find a local default branch."
+	return merge_base(root, ref)
 end
 
 ---@type table<string, async fun(root: string): string?, string?>
