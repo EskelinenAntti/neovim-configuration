@@ -1,7 +1,7 @@
 vim.pack.add({ "https://github.com/MeanderingProgrammer/render-markdown.nvim" })
 
 require("render-markdown").setup({
-	render_modes = { "n", "c", "t", "i" },
+	render_modes = true,
 	heading = {
 		icons = {},
 	},
