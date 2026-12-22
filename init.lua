@@ -1,4 +1,5 @@
 vim.g.mapleader = " "
+vim.cmd.colorscheme("catppuccin")
 vim.o.number = true
 vim.o.relativenumber = true
 vim.o.signcolumn = "yes"
