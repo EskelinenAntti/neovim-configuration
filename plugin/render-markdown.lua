@@ -4,7 +4,4 @@ require("render-markdown").setup({
 	heading = {
 		icons = {},
 	},
-	indent = {
-		enabled = true,
-	},
 })
