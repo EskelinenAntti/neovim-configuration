@@ -1,3 +1,5 @@
+local M = {}
+
 local async = vim.async
 local gitsigns = require("gitsigns.actions")
 
@@ -81,54 +83,61 @@ local function branch_base(root)
 	return merge_base(root, ref)
 end
 
+local function local_base()
+	return "HEAD"
+end
+
 ---@type table<string, async fun(root: string): base: string?, err: string?>
 local bases = {
 	pr = pr_base,
 	branch = branch_base,
-	["local"] = function()
-		return "HEAD"
-	end,
+	["local"] = local_base,
 }
+
+---@param mode string
+---@return boolean
+local function isValidMode(mode)
+	return mode and bases[mode]
+end
+
+---@return boolean
+local function isGitRepo()
+	local root = vim.fs.root(0, ".git")
+	return root ~= nil
+end
 
 local modes = vim.tbl_keys(bases)
 table.sort(modes)
 
 ---@async
+---@param opts vim.api.keyset.user_command?
 ---@param root string
----@param mode string?
-local function review(root, mode)
-	local base, err
-	if mode then
-		base, err = bases[mode](root)
-	else
-		base = pr_base(root) or branch_base(root) or "HEAD"
-	end
-	if not base then
-		return notify(err)
-	end
-	local gitsigns_err = async.await(3, gitsigns.change_base, base, true)
-	if gitsigns_err then
-		return notify(gitsigns_err)
-	end
-	gitsigns.setqflist("all")
+---@param mode "pr" | "branch" | "local"
+---@return string?
+M.base = function(opts, root, mode)
+	async
+		.run(function()
+			local mode = opts.fargs[1]
+			if not isValidMode(mode) then
+				return notify("Unknown mode. Use one of " .. table.concat(bases, ", ") .. ".")
+			end
+
+			if not isGitRepo() then
+				return notify("Not in a git repo")
+			end
+
+			local base, err
+			if mode then
+				base, err = bases[mode](root)
+			else
+				base = pr_base(root) or branch_base(root) or local_base()
+			end
+			if not base then
+				return notify(err)
+			end
+			return base
+		end)
+		:raise_on_error()
 end
 
-vim.api.nvim_create_user_command("Review", function(opts)
-	local mode = opts.fargs[1]
-	if mode and not bases[mode] then
-		return notify("Unknown mode. Use one of " .. table.concat(modes, ", ") .. ".")
-	end
-	local root = vim.fs.root(0, ".git")
-	if not root then
-		return notify("Not in a git repo")
-	end
-	async.run(review, root, mode):raise_on_error()
-end, {
-	nargs = "?",
-	desc = "Review PR, branch, or local changes",
-	complete = function(arglead)
-		return vim.tbl_filter(function(mode)
-			return vim.startswith(mode, arglead)
-		end, modes)
-	end,
-})
+return M
