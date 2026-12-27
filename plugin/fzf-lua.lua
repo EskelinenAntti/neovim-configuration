@@ -17,51 +17,56 @@ fzfLua.setup({
 
 fzfLua.register_ui_select()
 
-local function projectDir()
-	return vim.uv.cwd()
+local function none()
+	return {}
 end
 
-local function libraryDir()
-	return vim.b.library
+local function libraries()
+	return vim.b.libraries
 end
 
-local function directories(cwd)
+local function directories()
 	fzfLua.fzf_exec("fd --type d --hidden --exclude .git", {
 		prompt = "Dirs> ",
 		actions = {
 			enter = fzfLua.actions.file_edit,
 		},
-		cwd = cwd,
 	})
 end
 
-local function codePicker(codePicker, cwd)
+local function codePicker(action, searchPaths)
 	return function()
-		codePicker({ cwd = cwd() })
+		action({ search_paths = searchPaths() })
 	end
 end
 
-local function codePickers(cwd, prefix, desc)
-	vim.keymap.set("n", prefix .. "f", codePicker(fzfLua.files, cwd), { desc = "Find " .. desc .. " files" })
-	vim.keymap.set("n", prefix .. "d", codePicker(directories, cwd), { desc = "Find " .. desc .. " directories" })
-	vim.keymap.set("n", prefix .. "/", codePicker(fzfLua.live_grep, cwd), { desc = "Grep " .. desc .. " files" })
+local function codePickers(searchPaths, prefix, desc)
+	vim.keymap.set("n", prefix .. "f", codePicker(fzfLua.files, searchPaths), { desc = "Find " .. desc .. " files" })
+	vim.keymap.set(
+		"n",
+		prefix .. "/",
+		codePicker(fzfLua.live_grep, searchPaths),
+		{ desc = "Grep " .. desc .. " files" }
+	)
 	vim.keymap.set(
 		"x",
 		prefix .. "/",
-		codePicker(fzfLua.grep_visual, cwd),
+		codePicker(fzfLua.grep_visual, searchPaths),
 		{ desc = "Grep selection in " .. desc .. " files" }
 	)
 	vim.keymap.set(
 		"n",
 		prefix .. "*",
-		codePicker(fzfLua.grep_cword, cwd),
+		codePicker(fzfLua.grep_cword, searchPaths),
 		{ desc = "Grep word under cursor in " .. desc .. " files" }
 	)
 end
 
-codePickers(projectDir, "<leader>f", "project")
-codePickers(libraryDir, "<leader>l", "library")
+codePickers(none, "<leader>f", "project")
+codePickers(libraries, "<leader>l", "library")
 
 vim.keymap.set("n", "<leader>fb", fzfLua.buffers, { desc = "Find buffers" })
 vim.keymap.set("n", "<leader>fh", fzfLua.help_tags, { desc = "Find help tags" })
 vim.keymap.set("n", "<leader>fx", fzfLua.diagnostics_workspace, { desc = "Diagnostics" })
+vim.keymap.set("n", "<leader>fr", fzfLua.resume, { desc = "Resume previous picker" })
+vim.keymap.set("n", "<leader>fd", directories, { desc = "Find directories" })

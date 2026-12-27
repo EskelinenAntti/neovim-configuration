@@ -1,1 +1,1 @@
-vim.b.library = (vim.env.GOPATH or vim.env.HOME .. "/go") .. "/pkg"
+vim.b.libraries = { (vim.env.GOPATH or vim.env.HOME .. "/go") .. "/pkg" }
