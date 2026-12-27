@@ -27,6 +27,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 	end,
 })
 
+vim.diagnostic.enable(false)
 vim.keymap.set("n", "<leader>dh", function()
 	vim.diagnostic.enable(not vim.diagnostic.is_enabled())
 end, { desc = "Hide diagnostics" })
