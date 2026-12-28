@@ -17,8 +17,8 @@ fzfLua.setup({
 
 fzfLua.register_ui_select()
 
-local function none()
-	return {}
+local function cwd()
+	return { vim.uv.cwd() }
 end
 
 local function libraries()
@@ -62,7 +62,7 @@ local function codePickers(searchPaths, prefix, desc)
 	)
 end
 
-codePickers(none, "<leader>f", "project")
+codePickers(cwd, "<leader>f", "project")
 codePickers(libraries, "<leader>l", "library")
 
 vim.keymap.set("n", "<leader>fb", fzfLua.buffers, { desc = "Find buffers" })
