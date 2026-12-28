@@ -4,5 +4,6 @@ require("render-markdown").setup({
 	render_modes = true,
 	heading = {
 		icons = {},
+		sign = false,
 	},
 })
